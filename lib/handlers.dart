@@ -44,12 +44,18 @@ Future<Response> pageBuilderHandler(Request request) async {
   final templateContent = await templateFile.readAsString();
   final template = Template(templateContent, htmlEscapeValues: false);
 
-  Map<String, dynamic> templateData = {
-    'title': 'Page Builder',
-    'editMode': false,
-  };
+  Map<String, dynamic> templateData;
 
-  if (pageSlug != null) {
+  if (pageSlug == null) {
+    // Create mode: provide empty values
+    templateData = {
+      'title': '',
+      'slug': '',
+      'content': '',
+      'editMode': false,
+    };
+  } else {
+    // Edit mode: load existing page data
     final mdPath = 'public/data/$pageSlug/$pageSlug.md';
     final mdFile = File(mdPath);
 
@@ -76,6 +82,14 @@ Future<Response> pageBuilderHandler(Request request) async {
         'slug': pageSlug,
         'content': content,
         'editMode': true,
+      };
+    } else {
+      // Page not found, redirect or show an error, for now, treat as create mode
+      templateData = {
+        'title': '',
+        'slug': pageSlug, // pre-fill slug if provided
+        'content': '',
+        'editMode': false,
       };
     }
   }
