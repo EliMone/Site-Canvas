@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>{{title}}</title>
+  <link rel="stylesheet" href="/templates/home/home.css">
+</head>
+<body>
+  <header>
+    <nav class="main-nav">
+      <ul>
+        <li><a href="/">Home</a></li>
+        <li><a href="/about">About</a></li>
+        <li><a href="/contact">Contact</a></li>
+        <li><a href="/dashboard" class="dashboard-btn">Dashboard</a></li>
+      </ul>
+    </nav>
+    {{{header_content}}}
+  </header>
+  <div class="horizontal-sections">
+    <div class="section hero">{{{hero_content}}}</div>
+    <div class="section welcome">{{{welcome_content}}}</div>
+    <div class="section partners">{{{partners_content}}}</div>
+  </div>
+  <footer>{{{footer_content}}}</footer>
+</body>
+</html>
