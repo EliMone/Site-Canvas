@@ -25,6 +25,7 @@ final _router = Router()
   })
   ..get('/dashboard', dashboardHandler)
   ..get('/page-builder', pageBuilderHandler)
+  ..post('/page-builder', pageBuilderPostHandler)
   ..get('/echo/<message>', echoHandler)
   ..get('/<page|>', genericPageHandler);
 

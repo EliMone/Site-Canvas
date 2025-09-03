@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Page Builder</title>
+  <title>{{#title}}{{title}} - {{/title}}Page Builder</title>
   <link rel="stylesheet" href="/templates/home/home.css">
 </head>
 <body>
@@ -9,8 +9,6 @@
     <nav class="main-nav">
       <ul>
         <li><a href="/">Home</a></li>
-        <li><a href="/about">About</a></li>
-        <li><a href="/contact">Contact</a></li>
         <li><a href="/dashboard" class="dashboard-btn">Dashboard</a></li>
       </ul>
     </nav>
@@ -26,48 +24,22 @@
     </aside>
     <section class="dashboard-section" style="flex: 1; padding: 2rem;">
       <h1>Page Builder</h1>
-      <p>Start building your custom pages here. Add sections, components, and configure layouts as needed.</p>
-      <h2>Choose a Layout to Begin</h2>
-      <ul style="list-style: none; padding: 0;">
-        <li style="margin-bottom: 2rem;">
-          <button style="padding: 0.5rem 1rem;">Homepage Layout</button>
-          <div style="margin-top: 0.5rem; border: 1px solid #ccc; background: #fafafa; padding: 1rem; width: 350px;">
-            <div style="background: #eee; padding: 0.5rem; text-align: center;">Header</div>
-            <div style="display: flex;">
-              <div style="background: #e0e0e0; width: 80px; height: 80px; margin: 0.5rem;">Sidebar</div>
-              <div style="background: #fff; flex: 1; height: 80px; margin: 0.5rem; border: 1px dashed #bbb;">Main Content</div>
-            </div>
-            <div style="background: #eee; padding: 0.5rem; text-align: center;">Footer</div>
-          </div>
-        </li>
-        <li style="margin-bottom: 2rem;">
-          <button style="padding: 0.5rem 1rem;">Dashboard Layout</button>
-          <div style="margin-top: 0.5rem; border: 1px solid #ccc; background: #fafafa; padding: 1rem; width: 350px;">
-            <div style="background: #eee; padding: 0.5rem; text-align: center;">Dashboard Header</div>
-            <div style="display: flex;">
-              <div style="background: #e0e0e0; width: 60px; height: 80px; margin: 0.5rem;">Nav</div>
-              <div style="background: #fff; flex: 1; height: 80px; margin: 0.5rem; border: 1px dashed #bbb;">Stats & Widgets</div>
-            </div>
-          </div>
-        </li>
-        <li style="margin-bottom: 2rem;">
-          <button style="padding: 0.5rem 1rem;">Blog Layout</button>
-          <div style="margin-top: 0.5rem; border: 1px solid #ccc; background: #fafafa; padding: 1rem; width: 350px;">
-            <div style="background: #eee; padding: 0.5rem; text-align: center;">Blog Header</div>
-            <div style="background: #fff; height: 80px; margin: 0.5rem; border: 1px dashed #bbb;">Post List / Content</div>
-            <div style="background: #eee; padding: 0.5rem; text-align: center;">Footer</div>
-          </div>
-        </li>
-        <li style="margin-bottom: 2rem;">
-          <button style="padding: 0.5rem 1rem;">Portfolio Layout</button>
-          <div style="margin-top: 0.5rem; border: 1px solid #ccc; background: #fafafa; padding: 1rem; width: 350px;">
-            <div style="background: #eee; padding: 0.5rem; text-align: center;">Portfolio Header</div>
-            <div style="background: #fff; height: 80px; margin: 0.5rem; border: 1px dashed #bbb;">Gallery / Projects</div>
-            <div style="background: #eee; padding: 0.5rem; text-align: center;">Footer</div>
-          </div>
-        </li>
-      </ul>
-      <!-- Page builder UI will go here -->
+      <p>{{#editMode}}Editing '{{slug}}'{{/editMode}}{{^editMode}}Create a new page{{/editMode}}</p>
+      <form action="/page-builder" method="POST">
+        <div style="margin-bottom: 1rem;">
+          <label for="title" style="display: block; margin-bottom: 0.5rem;">Page Title</label>
+          <input type="text" id="title" name="title" value="{{title}}" style="width: 100%; padding: 0.5rem;" required>
+        </div>
+        <div style="margin-bottom: 1rem;">
+          <label for="slug" style="display: block; margin-bottom: 0.5rem;">Slug (URL)</label>
+          <input type="text" id="slug" name="slug" value="{{slug}}" style="width: 100%; padding: 0.5rem;" {{#editMode}}readonly{{/editMode}} required>
+        </div>
+        <div style="margin-bottom: 1rem;">
+          <label for="content" style="display: block; margin-bottom: 0.5rem;">Markdown Content</label>
+          <textarea id="content" name="content" rows="20" style="width: 100%; padding: 0.5rem;" required>{{content}}</textarea>
+        </div>
+        <button type="submit" style="padding: 0.75rem 1.5rem;">Save Page</button>
+      </form>
     </section>
   </main>
   <footer style="margin-top: 2rem; text-align: center; color: #888;">&copy; 2025 Canvas Site</footer>

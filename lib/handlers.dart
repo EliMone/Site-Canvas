@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
 import 'dart:io';
@@ -5,12 +7,79 @@ import 'package:yaml/yaml.dart';
 import 'package:mustache_template/mustache_template.dart';
 import 'package:canvas/renderers/horizontal_sections_renderer.dart';
 
-Response pageBuilderHandler(Request request) {
+Future<Response> pageBuilderPostHandler(Request request) async {
+  final requestBody = await request.readAsString();
+  final params = Uri.splitQueryString(requestBody);
+
+  final title = params['title'];
+  final slug = params['slug'];
+  final content = params['content'];
+
+  if (title == null || slug == null || content == null) {
+    return Response.badRequest(body: 'Title, slug, and content are required.');
+  }
+
+  final pageDir = Directory('public/data/$slug');
+  if (!await pageDir.exists()) {
+    await pageDir.create(recursive: true);
+  }
+
+  final pageFile = File('${pageDir.path}/$slug.md');
+  final fileContent = '''
+---
+title: $title
+---
+$content
+''';
+
+  await pageFile.writeAsString(fileContent);
+
+  return Response.seeOther('/$slug');
+}
+
+Future<Response> pageBuilderHandler(Request request) async {
+  final pageSlug = request.url.queryParameters['page'];
   final templatePath = 'public/templates/content/page_builder.mustache';
   final templateFile = File(templatePath);
-  final templateContent = templateFile.readAsStringSync();
+  final templateContent = await templateFile.readAsString();
   final template = Template(templateContent, htmlEscapeValues: false);
-  final templateData = {'title': 'Page Builder'};
+
+  Map<String, dynamic> templateData = {
+    'title': 'Page Builder',
+    'editMode': false,
+  };
+
+  if (pageSlug != null) {
+    final mdPath = 'public/data/$pageSlug/$pageSlug.md';
+    final mdFile = File(mdPath);
+
+    if (await mdFile.exists()) {
+      final markdownContent = await mdFile.readAsString();
+      final frontMatterRegex = RegExp(r'^---([\s\S]*?)---');
+      final match = frontMatterRegex.firstMatch(markdownContent);
+
+      String content = markdownContent;
+      String pageTitle = '';
+
+      if (match != null) {
+        final frontMatterContent = match.group(1)!.trim();
+        var yamlMap = loadYaml(frontMatterContent);
+        if (yamlMap is YamlMap) {
+          final frontMatter = Map<String, dynamic>.from(yamlMap);
+          pageTitle = frontMatter['title'] ?? '';
+        }
+        content = markdownContent.substring(match.end).trim();
+      }
+
+      templateData = {
+        'title': pageTitle,
+        'slug': pageSlug,
+        'content': content,
+        'editMode': true,
+      };
+    }
+  }
+
   final output = template.renderString(templateData);
   return Response.ok(output, headers: {'content-type': 'text/html'});
 }
